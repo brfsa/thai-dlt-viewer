@@ -30,6 +30,15 @@ main.page { padding: 26px 0 46px; }
 .category { flex: 0 1 265px; }
 .search { flex: 1 1 185px; max-width: 300px; }
 .thailand { flex: 0 1 200px; }
+.thai-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; color: var(--ink); font-size: .85rem; font-weight: 650; cursor: pointer; }
+.thai-toggle input { appearance: none; display: grid; align-items: center; margin: 0; padding: 2px; width: 32px; height: 18px; min-height: 0; border: 1px solid #70869e; border-radius: 999px; background: #e2eaf3; cursor: pointer; }
+.thai-toggle input::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #41617e; }
+.thai-toggle input:checked { background: var(--blue); border-color: var(--blue); }
+.thai-toggle input:checked::before { justify-self: end; background: #fff; }
+@media (forced-colors: active) {
+  .thai-toggle input { appearance: auto; width: 18px; }
+  .thai-toggle input::before { content: none; }
+}
 select, input, button { font: inherit; }
 select, input { width: 100%; min-width: 0; min-height: 42px; border: 1px solid #aebed0; border-radius: 7px; background: #fff; padding: 8px 11px; color: var(--ink); font-size: .93rem; font-weight: 450; }
 select { padding-right: 26px; }
@@ -123,6 +132,10 @@ td.score.over { color: #10634d; background: #def4e980; }
           <option value="registered">DLT record only</option>
           <option value="unverified">Unverified</option>
         </select>
+      </label>
+      <label class="thai-toggle" title="Show current official Thai listings">
+        <input id="thai-only" type="checkbox" role="switch">
+        Sold in Thailand only
       </label>
       <button type="button" class="closest" id="closest" aria-pressed="true">Closest to 100%</button>
     </div>
@@ -694,6 +707,7 @@ td.score.over { color: #10634d; background: #def4e980; }
   const category = document.querySelector('#category');
   const search = document.querySelector('#search');
   const thailand = document.querySelector('#thailand');
+  const thaiOnly = document.querySelector('#thai-only');
   const closest = document.querySelector('#closest');
   const count = document.querySelector('#count');
   const empty = document.querySelector('#empty');
@@ -717,6 +731,7 @@ td.score.over { color: #10634d; background: #def4e980; }
     const { column, direction } = currentOrder(table);
     const term = search.value.trim().toLowerCase();
     const availability = thailand.value;
+    thaiOnly.checked = availability === 'official';
     const body = table.tBodies[0];
     const rows = [...body.rows];
     const sortMode = table.tHead.rows[0].cells[column].dataset.mode;
@@ -757,6 +772,10 @@ td.score.over { color: #10634d; background: #def4e980; }
   category.addEventListener('change', () => { frame.scrollLeft = 0; apply(true); });
   search.addEventListener('input', () => apply(true));
   thailand.addEventListener('change', () => apply(true));
+  thaiOnly.addEventListener('change', () => {
+    thailand.value = thaiOnly.checked ? 'official' : 'all';
+    apply(true);
+  });
   closest.addEventListener('click', () => {
     preferences.set(category.value, { column: 1, direction: 'other' });
     apply(true);
